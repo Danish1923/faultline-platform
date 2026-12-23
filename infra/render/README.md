@@ -1,13 +1,14 @@
-# Render preview
+# Render and Neon preview
 
-The Render Blueprint runs the console and API in one container with PostgreSQL. It uses the free plans only. The preview includes synthetic pricing telemetry and supports manual investigations. Kafka, Redis, the worker, and Docker verification are disabled in this preview. Use the Compose deployment for those features.
+The Blueprint runs the console and API in one container on Render's free web plan. It uses an external Neon PostgreSQL database. Kafka, Redis, the worker and Docker verification are disabled in this preview. The Compose deployment includes those features.
 
 ## Deploy
 
-1. Connect the GitHub repository to Render and create a Blueprint from `render.yaml`.
-2. Review the free web service and free database in the Blueprint before applying. Do not upgrade either resource unless you intend to pay.
-3. After deployment, open the service URL. Sign in as `operator@example.com` using the generated `ADMIN_PASSWORD` in the service's Environment settings. Keep that password and the other generated secrets private.
+1. Create a project on Neon's Free plan. Choose a region near the Render service, which defaults to Oregon.
+2. Copy the project's PostgreSQL connection string from the Neon dashboard. Use the direct connection string with TLS enabled for migrations. Keep it private.
+3. Connect this GitHub repository to Render and create a Blueprint from `render.yaml`. Enter the connection string as `DATABASE_URL` in Render's secret field. Review the free web plan before applying.
+4. Open the Render service URL after deployment. Sign in as `operator@example.com` using the generated `ADMIN_PASSWORD` in the service's Environment settings. Keep all generated secrets private.
 
-Free Render web services can sleep when idle. Free Render PostgreSQL expires after 30 days and has no managed backups. Export any data you need before expiry. For ongoing use, configure durable PostgreSQL and backups before the database expires. This preview is for evaluation, and does not provide tenant isolation. Only give accounts to trusted users. Do not send confidential telemetry to the preview.
+The preview includes synthetic pricing telemetry and supports manual investigations. The free web service can sleep when idle. Neon enforces free storage, compute and transfer limits. Monitor usage and arrange backups before storing important data. This preview has no tenant isolation. Only give accounts to trusted users and avoid confidential telemetry.
 
-For a private deployment without sample data, set `DEMO_SEED=0`. The default deployment disables source execution and external model providers. The generated admin password only initializes a new account. Changing the environment value later does not rotate an existing database password.
+Set `DEMO_SEED=0` for a deployment without sample data. The default deployment disables source execution and external model providers. The generated admin password only initializes a new account. Changing the environment value later does not rotate an existing database password.
