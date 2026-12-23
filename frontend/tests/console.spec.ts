@@ -10,7 +10,7 @@ test('operator can sign in and inspect an incident', async ({ page }) => {
     };
     await route.fulfill({ json: data[path] || [] });
   });
-  await page.goto('/');
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.getByLabel('Email').fill('admin@example.test');
   await page.getByLabel('Password').fill('test-password-12345');
   await page.getByRole('button', { name:'Sign in' }).click();
