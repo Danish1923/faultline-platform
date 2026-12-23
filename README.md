@@ -73,6 +73,8 @@ Run `python scripts/benchmark.py --email admin@example.test --requests 100` from
 
 ## Deployment
 
+A free evaluation deployment is configured in [Render preview](infra/render/README.md). The preview has a 30-day database limit and disables the execution sandbox.
+
 Compose is intended for local evaluation. Kubernetes manifests under infra/kubernetes provide API, worker and console deployments. Replace image tags, create the faultline-config secret, run migrations as a separate job before rollout, and build the console with API_URL pointing to the API service. Configure PostgreSQL, Kafka, Redis, collector, TLS, ingress, backups and network policies separately. The Terraform example defines encrypted, immutable ECR repositories with scanning. Applying it creates billable AWS resources and requires explicit authorization. No cloud resources are created by this project.
 
 ## Scope and security

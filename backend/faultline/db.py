@@ -61,5 +61,9 @@ class Audit(Base):
 
 
 url = os.getenv("DATABASE_URL", "sqlite:///./faultline.db")
+if url.startswith("postgres://"):
+    url = "postgresql+psycopg://" + url.removeprefix("postgres://")
+elif url.startswith("postgresql://"):
+    url = "postgresql+psycopg://" + url.removeprefix("postgresql://")
 engine = create_engine(url, pool_pre_ping=True, connect_args={"check_same_thread": False} if url.startswith("sqlite") else {})
 Session = sessionmaker(engine, expire_on_commit=False)
