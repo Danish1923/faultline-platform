@@ -1,0 +1,28 @@
+{
+  "uid": "faultline-api",
+  "title": "FAULTLINE API",
+  "schemaVersion": 40,
+  "version": 1,
+  "refresh": "15s",
+  "time": {"from": "now-1h", "to": "now"},
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "HTTP requests per second",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "targets": [{"expr": "sum by (route) (rate(faultline_http_requests_total[5m]))", "refId": "A"}]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "HTTP p95 latency",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "targets": [{"expr": "histogram_quantile(0.95, sum by (le, route) (rate(faultline_http_request_seconds_bucket[5m])))", "refId": "A"}]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Ingested events per second",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+      "targets": [{"expr": "rate(faultline_ingested_total[5m])", "refId": "A"}]
+    }
+  ]
+}

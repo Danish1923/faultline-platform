@@ -1,0 +1,9 @@
+services:
+  backend:
+    environment:
+      SANDBOX_URL: http://sandbox:8100
+      SANDBOX_KEY: ${SANDBOX_KEY:-}
+  worker:
+    environment:
+      SANDBOX_URL: http://sandbox:8100
+      SANDBOX_KEY: ${SANDBOX_KEY:-}

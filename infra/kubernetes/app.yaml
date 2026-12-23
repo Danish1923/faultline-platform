@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: faultline-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: faultline-api}
+  template:
+    metadata:
+      labels: {app: faultline-api}
+    spec:
+      containers:
+        - name: api
+          image: faultline-api:REPLACE_TAG
+          command: ["uvicorn", "faultline.main:app", "--host", "0.0.0.0", "--port", "8000"]
+          envFrom:
+            - secretRef: {name: faultline-config}
+          ports: [{containerPort: 8000}]
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities: {drop: ["ALL"]}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "1", memory: 1Gi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: faultline-api}
+spec:
+  selector: {app: faultline-api}
+  ports: [{port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: faultline-worker}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: faultline-worker}
+  template:
+    metadata:
+      labels: {app: faultline-worker}
+    spec:
+      containers:
+        - name: worker
+          image: faultline-api:REPLACE_TAG
+          command: ["python", "-m", "faultline.worker"]
+          envFrom:
+            - secretRef: {name: faultline-config}
+          env: [{name: AUTO_INVESTIGATE, value: "1"}]
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: faultline-console}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: faultline-console}
+  template:
+    metadata:
+      labels: {app: faultline-console}
+    spec:
+      containers:
+        - name: console
+          image: faultline-console:REPLACE_TAG
+          ports: [{containerPort: 3000}]
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: faultline-console}
+spec:
+  selector: {app: faultline-console}
+  ports: [{port: 3000, targetPort: 3000}]
